@@ -1,175 +1,142 @@
-# Mini-Courier Planner (ADA Capstone Project)
+# 📦 Mini-Courier Planner: DAA Capstone Project
 
-A modular, end-to-end algorithmic system for optimal last-mile parcel dispatch and courier route scheduling. This project integrates four core Design and Analysis of Algorithms (DAA) paradigms into a cohesive logistics decision pipeline:
+**Course:** Design & Analysis of Algorithms (ETCCDA302)  
+**Program:** B.Tech CSE & Specializations  
+**University:** K.R. Mangalam University, Gurugram  
+**Faculty:** Ruchika Bhakhar
 
-1. **Divide-and-Conquer:** Custom Merge Sort for multi-criteria deadline & priority sorting.
-2. **Dynamic Programming:** 0/1 Knapsack for value-maximizing vehicle payload selection within weight constraints.
-3. **Greedy Graph Traversal:** Min-heap Dijkstra for single-source and all-pairs shortest paths across road networks.
-4. **Heuristic Approximation:** Nearest-Neighbor Traveling Salesperson Problem (TSP) for round-trip route synthesis.
-
----
-
-## 1. System Architecture & Workflow
-
-```
-[ Raw Parcel Orders & Road Graph (data/*.json) ]
-                       │
-                       ▼
-         ┌───────────────────────────┐
-         │ Stage 1: Custom Merge Sort│  Primary: Deadline (asc)
-         │       (sorting.py)        │  Secondary: Priority (desc)
-         └─────────────┬─────────────┘
-                       │ Sorted Inventory
-                       ▼
-         ┌───────────────────────────┐
-         │  Stage 2: 0/1 Knapsack DP │  Vehicle capacity constraint W
-         │       (knapsack.py)       │  DP Table printed for small input
-         └─────────────┬─────────────┘
-                       │ Selected High-Value Parcels
-                       ▼
-         ┌───────────────────────────┐
-         │  Stage 3: Dijkstra (heapq)│  Shortest paths across road network
-         │        (graph.py)         │  Computes metric distance matrix
-         └─────────────┬─────────────┘
-                       │ All-Pairs Shortest Distances & Paths
-                       ▼
-         ┌───────────────────────────┐
-         │ Stage 4: Nearest-Neighbor │  Round-trip tour from Depot (0)
-         │       TSP (tsp.py)        │  Returns full road traversal & total km
-         └─────────────┬─────────────┘
-                       │
-                       ▼
-         [ Final Courier Dispatch Manifest & Navigation Plan ]
-```
+**Team Members:**
+- Adarsh Anand - 2501730393 (Project Lead, Phase 1 & 5)
+- Rahul Kumar - 2501730394 (Phase 2: Sorting & DP)
+- Dev Uppadhyay - 2501730498 (Phase 3: Graph & TSP)
+- Shubham Dhar Dwivedi - 2501730420 (Phase 4: Benchmarking & QA)
 
 ---
 
-## 2. Algorithms & Complexity Summary
+## 📌 Problem Statement
 
-| Pipeline Stage | Module | Algorithmic Paradigm | Time Complexity (Best/Worst) | Space Complexity | Purpose |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Parcel Ordering** | `sorting.py` | Divide & Conquer (Merge Sort) | $\Theta(N \log N)$ | $O(N)$ | Sorts orders without built-in `sort()`; strictly prioritizes early deadlines and high values. |
-| **Cargo Loading** | `knapsack.py` | Dynamic Programming (0/1 Knapsack) | $O(N \cdot W)$ | $O(N \cdot W)$ | Optimally packs vehicle capacity $W$ to maximize total delivery value. |
-| **Pathfinding** | `graph.py` | Greedy with Min-Heap (Dijkstra) | $O((V + E) \log V)$ per source | $O(V)$ | Finds shortest road distances and intermediate junctions between stops. |
-| **Route Synthesis**| `tsp.py` | Greedy Approximation (Nearest Neighbor) | $O(K^2)$ for $K$ destinations | $O(K)$ | Constructs closed delivery circuit starting and finishing at Depot (Node 0). |
-
-
-## 3. Project Directory Structure
-
-```
-courier_planner/
-├── __init__.py           # Package declaration
-├── parcels.py            # Parcel dataclass, graph generator, JSON serializer/deserializer
-├── sorting.py            # From-scratch Merge Sort implementation (no built-in sort)
-├── knapsack.py           # 0/1 Knapsack DP with table printer and backtracking
-├── graph.py              # Dijkstra's shortest path with heapq and predecessor tracking
-├── tsp.py                # Nearest-Neighbor TSP tour approximation
-├── main.py               # End-to-end orchestration CLI
-├── benchmark.py          # Empirical time.perf_counter benchmark suite & chart generator
-├── runtime.png           # Exported runtime scaling chart
-├── README.md             # Project documentation and guide
-├── report.md             # In-depth algorithmic design report & comparative analysis
-└── data/
-    ├── small.json        # 10 parcels, 8 nodes, W = 25 kg
-    └── large.json        # 500 parcels, 100 nodes, W = 150 kg
-```
+The Mini-Courier Planner is designed to simplify courier dispatch planning by selecting suitable parcels and determining an efficient delivery route. It combines sorting, Dynamic Programming, shortest-path algorithms, and approximation techniques to simulate a basic intelligent courier management system.
 
 ---
 
+## 🏗️ Phase 1: System Architecture & Design
 
+The application follows a four-stage workflow:
 
-## 4. Sample Execution Output
+1. **Input:** Loads parcel details, vehicle capacity, and a weighted delivery network from JSON files.
+2. **Parcel Selection:** Merge Sort arranges parcels by deadline, while 0/1 Knapsack selects the subset with maximum priority within the vehicle's weight limit.
+3. **Route Planning:** Dijkstra's algorithm calculates shortest paths, and the Nearest-Neighbor heuristic determines the delivery sequence.
+4. **Output:** Displays selected parcels, total cargo weight, delivery route, total distance, and performance information.
 
-### Small Dataset (`small.json`)
+---
+
+## ⚙️ Algorithm Selection & Complexity
+
+| Phase | Algorithm | Purpose | Time Complexity | Space Complexity |
+|---|---|---|---|---|
+| 2 | Merge Sort | Deadline-based parcel sorting | O(N log N) | O(N) |
+| 2 | 0/1 Knapsack (DP) | Priority-based parcel selection | O(N × W) | O(N × W) |
+| 3 | Dijkstra (Min-Heap) | Shortest-path calculation | O((V + E) log V) | O(V + E) |
+| 3 | Nearest-Neighbor TSP | Delivery route construction | O(K²) | O(K) |
+
+*Note: Nearest-Neighbor is an approximation heuristic and does not guarantee an optimal TSP route.*
+
+---
+
+## 🚀 Execution Steps
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/rahulmldevai-cyber/Mini-Courier-Planner.git
 ```
-###########################################################################
-       MINI-COURIER PLANNER: DAA CAPSTONE OPTIMIZATION PIPELINE
-###########################################################################
 
-[+] Loading problem instance from: courier_planner/data/small.json
-    - Total Parcels Available: 10
-    - Network Nodes (Junctions): 8 (Depot = Node 0)
-    - Delivery Vehicle Capacity: 25 kg
+2. Navigate to the project directory:
 
-===========================================================================
-STAGE 1: MERGE SORT (Deadline Ascending, Priority Descending)
-===========================================================================
-Top 10 Sorted Parcels (Primary: Deadline, Secondary: Priority):
-Rank  ID      Deadline    Priority    Weight (kg)   Destination Node
------------------------------------------------------------------
-1     P#2     2           13          4             Node 6
-2     P#10    2           11          6             Node 4
-3     P#4     2           6           1             Node 2
-4     P#9     4           14          5             Node 7
-5     P#1     5           6           2             Node 2
-6     P#8     7           15          1             Node 3
-7     P#6     9           17          9             Node 4
-8     P#5     10          37          4             Node 1
-9     P#7     10          33          4             Node 3
-10    P#3     10          10          9             Node 4
+```bash
+cd Mini-Courier-Planner
+```
 
-===========================================================================
-STAGE 2: 0/1 KNAPSACK SELECTION (Dynamic Programming)
-===========================================================================
-Selecting maximum-value parcel subset within vehicle capacity W = 25 kg...
+3. Install the required dependencies:
 
-0/1 KNAPSACK DYNAMIC PROGRAMMING TABLE
-Rows: Items considered (0 = no items, i = up to parcel i)
-Cols: Current capacity constraint (0 to W)
+```bash
+pip install -r requirements.txt
+```
 
-Item (ID, W, V)      |   0   1   2   3   4   5  ...  23  24  25
----------------------------------------------------------------
-0: [No Items]        |   0   0   0   0   0   0  ...   0   0   0
-1: P#2 (w=4, v=13)   |   0   0   0   0  13  13  ...  13  13  13
-2: P#10 (w=6, v=11)  |   0   0   0   0  13  13  ...  24  24  24
-...
-9: P#7 (w=4, v=33)   |   0  15  21  21  37  52  ... 124 124 129
-10: P#3 (w=9, v=10)  |   0  15  21  21  37  52  ... 124 124 129
+4. Execute the application:
 
-[Knapsack Optimization Result]
-  - Parcels Accepted for Loading: 7 of 10
-  - Total Priority Value:          129 pts
-  - Total Weight Utilized:         25 / 25 kg (100.0%)
-  - Remaining Vehicle Capacity:    0 kg
+```bash
+python -m courier_planner.main
+```
 
-Loaded Cargo Manifest:
-ID      Weight    Priority    Deadline    Destination Node
--------------------------------------------------------
-P#2     4         13          2           Node 6
-P#10    6         11          2           Node 4
-P#4     1         6           2           Node 2
-P#9     5         14          4           Node 7
-P#8     1         15          7           Node 3
-P#5     4         37          10          Node 1
-P#7     4         33          10          Node 3
+5. Run using the large dataset:
 
-===========================================================================
-STAGE 3: ROUTING (Dijkstra Shortest Paths + Nearest-Neighbor TSP)
-===========================================================================
-Delivery Stop Sequence (7 legs):
-  Depot(0) -> Node 1 -> Node 6 -> Node 2 -> Node 3 -> Node 7 -> Node 4 -> Depot(0)
+```bash
+python -m courier_planner.main --dataset large
+```
 
-Leg-by-Leg Details:
-  Leg  1: Depot(0)   --> Node 1     | Distance:   4 km | Cum:   4 km
-  Leg  2: Node 1     --> Node 6     | Distance:  13 km | Cum:  17 km
-  Leg  3: Node 6     --> Node 2     | Distance:   9 km | Cum:  26 km
-  Leg  4: Node 2     --> Node 3     | Distance:  12 km | Cum:  38 km
-  Leg  5: Node 3     --> Node 7     | Distance:  39 km | Cum:  77 km
-  Leg  6: Node 7     --> Node 4     | Distance:  22 km | Cum:  99 km
-  Leg  7: Node 4     --> Depot(0)   | Distance:  23 km | Cum: 122 km
+6. Execute the benchmark module:
 
-Detailed Road-Network Navigation (All Junctions Traversed):
-  0 -> 1 -> 6 -> 2 -> 3 -> 0 -> 7 -> 5 -> 4 -> 0
-
-Total Round-Trip Distance: 122 km
+```bash
+python -m courier_planner.benchmark
 ```
 
 ---
 
-## 5. Verification and Tests
+## 📊 Phase 4: Performance Testing & Optimization
 
-All modules include standalone unit self-tests that can be executed directly:
-- `python courier_planner/sorting.py`: Verifies Merge Sort ordering and tie-breaking.
-- `python courier_planner/knapsack.py`: Verifies DP recurrence, table rendering, and item recovery.
-- `python courier_planner/graph.py`: Verifies Dijkstra shortest distance and path backtracking.
-- `python courier_planner/tsp.py`: Verifies nearest-neighbor tour construction.
+The application was evaluated using datasets containing 10, 50, 100, 200, and 500 parcels.
+
+**Large Dataset Performance:**
+
+| Parameter | Result |
+|---|---:|
+| Total Parcels | 500 |
+| Selected Parcels | 85 |
+| Vehicle Capacity | 150 kg |
+| Total Priority | 2914 |
+| Route Distance | 259 km |
+| Total Runtime | Approximately 52.87 ms |
+
+The benchmark module measures the execution time of individual algorithms and generates a runtime chart.
+
+![Runtime Chart](courier_planner/runtime.png)
+
+**Future Optimization Scope:**
+
+- **Sorting:** Explore alternative sorting approaches for larger parcel collections.
+- **Dijkstra:** Improve shortest-path performance for different graph structures.
+- **TSP:** Apply 2-Opt local search to improve the generated delivery route.
+- **Knapsack:** Explore 1D Dynamic Programming to reduce memory consumption.
+
+---
+
+## 📁 Repository Structure
+
+```text
+Mini-Courier-Planner/
+│
+├── courier_planner/
+│   ├── main.py
+│   ├── benchmark.py
+│   ├── parcels.py
+│   ├── sorting.py
+│   ├── knapsack.py
+│   ├── graph.py
+│   ├── tsp.py
+│   │
+│   ├── data/
+│   │   ├── small.json
+│   │   └── large.json
+│   │
+│   └── runtime.png
+│
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## 🎯 Conclusion
+
+The project demonstrates how fundamental DAA techniques can be integrated into a practical courier planning application. By combining parcel sorting, capacity-based selection, shortest-path computation, and approximate route optimization, the system produces an organized dispatch plan.
